@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Attendance System</title>
+    <style>
+        :root {
+            --primary-color: #3B82F6;
+            --primary-dark: #1E40AF;
+            --background: #111827;
+            --surface: #1F2937;
+            --text: #F9FAFB;
+            --text-secondary: #9CA3AF;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --error: #EF4444;
+            --border: #374151;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-left: 2rem;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.online { background: var(--success); }
+        .status-dot.offline { background: var(--error); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn--primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn--primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn--secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn--secondary:hover {
+            background: var(--border);
+        }
+
+        .btn--success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn--warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn--error {
+            background: var(--error);
+            color: white;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .card__header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card__body {
+            padding: 1.5rem;
+        }
+
+        .card__title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-container {
+            position: relative;
+            background: #000;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .video-feed {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(135deg, #1F2937 0%, #111827 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .video-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .attendance-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .attendance-item {
+            padding: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .attendance-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-log {
+            background: #000;
+            color: #00ff41;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+            opacity: 0;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .badge--success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge--error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .video-controls {
+                flex-direction: column;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div style="display: flex; align-items: center;">
+                    <h1 class="app-title">Smart Attendance System</h1>
+                    <div class="status-indicator" id="systemStatus">
+                        <div class="status-dot offline" id="statusDot"></div>
+                        <span class="status-text" id="statusText">Offline</span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn--secondary" onclick="refreshData()">🔄 Refresh</button>
+                    <button class="btn btn--secondary" onclick="exportData()">📊 Export</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRegistered">0</div>
+                    <div class="stat-label">Total Registered</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="presentCount">0</div>
+                    <div class="stat-label">Present</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="absentCount">0</div>
+                    <div class="stat-label">Absent</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="attendanceRate">0%</div>
+                    <div class="stat-label">Attendance Rate</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="video-panel">
+                    <div class="card">
+                        <div class="card__header">
+                            <h2 class="card__title">📹 Camera Feed</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="video-container">
+                                <img id="videoFeed" class="video-feed" style="display: none;" src="http://127.0.0.1:8000/video_feed" />
+                                <div class="video-placeholder" id="videoPlaceholder">
+                                    <div class="video-icon">📹</div>
+                                    <p>Camera Feed</p>
+                                    <p class="video-status">Click Start to begin</p>
+                                </div>
+                            </div>
+                            <div class="video-controls">
+                                <button class="btn btn--success" onclick="startCamera()">▶️ Start Camera</button>
+                                <button class="btn btn--error" onclick="stopCamera()">⏹️ Stop Camera</button>
+                                <button class="btn btn--warning" onclick="toggleExit()" id="exitModeBtn">🚪 Exit Mode</button>
+                                <button class="btn btn--secondary" onclick="takeSnapshot()">📸 Snapshot</button>
+                                <button class="btn btn--error" onclick="completeExit()">🔄 Reset System</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="side-panel">
+                    <div class="card">
+                        <div class="card__header">
+                            <h2 class="card__title">👥 Present (<span id="presentBadge">0</span>)</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="attendance-list" id="presentList">
+                                <div class="attendance-item">
+                                    <span>No one present</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 1rem;">
+                        <div class="card__header">
+                            <h2 class="card__title">📝 Activity Log</h2>
+                        </div>
+                        <div class="card__body">
+                            <div class="activity-log" id="activityLog">
+                                <div class="log-entry">> System initialized</div>
+                                <div class="log-entry">> Waiting for commands...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        class AttendanceSystem {
+            constructor() {
+                this.baseUrl = 'http://127.0.0.1:8000';
+                this.isRunning = false;
+                this.exitMode = false;
+                this.updateInterval = 2000;
+
+                this.initializeElements();
+                this.startAutoRefresh();
+            }
+
+            initializeElements() {
+                this.statusDot = document.getElementById('statusDot');
+                this.statusText = document.getElementById('statusText');
+                this.videoFeed = document.getElementById('videoFeed');
+                this.videoPlaceholder = document.getElementById('videoPlaceholder');
+                this.totalRegistered = document.getElementById('totalRegistered');
+                this.presentCount = document.getElementById('presentCount');
+                this.absentCount = document.getElementById('absentCount');
+                this.attendanceRate = document.getElementById('attendanceRate');
+                this.presentBadge = document.getElementById('presentBadge');
+                this.presentList = document.getElementById('presentList');
+                this.activityLog = document.getElementById('activityLog');
+                this.exitModeBtn = document.getElementById('exitModeBtn');
+            }
+
+            async makeRequest(endpoint, method = 'GET') {
+                try {
+                    const response = await fetch(this.baseUrl + endpoint, { method });
+                    const data = await response.json();
+                    return { success: response.ok, data };
+                } catch (error) {
+                    console.error('Request failed:', error);
+                    return { success: false, error: error.message };
+                }
+            }
+
+            updateSystemStatus(isOnline) {
+                this.statusDot.className = `status-dot ${isOnline ? 'online' : 'offline'}`;
+                this.statusText.textContent = isOnline ? 'Online' : 'Offline';
+            }
+
+            addLogEntry(message) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                logEntry.textContent = `> ${message}`;
+                this.activityLog.appendChild(logEntry);
+                this.activityLog.scrollTop = this.activityLog.scrollHeight;
+            }
+
+            updateStatistics(stats) {
+                this.totalRegistered.textContent = stats.total_registered || 0;
+                this.presentCount.textContent = stats.present_count || 0;
+                this.absentCount.textContent = stats.absent_count || 0;
+                this.attendanceRate.textContent = stats.attendance_rate || '0%';
+                this.presentBadge.textContent = stats.present_count || 0;
+            }
+
+            updatePresentList(presentList) {
+                if (presentList.length === 0) {
+                    this.presentList.innerHTML = '<div class="attendance-item"><span>No one present</span></div>';
+                    return;
+                }
+
+                this.presentList.innerHTML = presentList.map(name => `
+                    <div class="attendance-item">
+                        <span>${name}</span>
+                        <span class="badge badge--success">Present</span>
+                    </div>
+                `).join('');
+            }
+
+            async refreshAttendance() {
+                const result = await this.makeRequest('/attendance');
+                if (result.success) {
+                    this.updateSystemStatus(true);
+                    this.updateStatistics(result.data.statistics);
+                    this.updatePresentList(result.data.present);
+
+                    if (result.data.system_status) {
+                        this.isRunning = result.data.system_status.is_running;
+                        this.exitMode = result.data.system_status.exit_mode;
+                        this.updateExitModeButton();
+                    }
+                } else {
+                    this.updateSystemStatus(false);
+                }
+            }
+
+            async refreshLogs() {
+                const result = await this.makeRequest('/logs');
+                if (result.success && result.data.logs) {
+                    const logs = result.data.logs.slice(-10); // Show last 10 logs
+                    this.activityLog.innerHTML = logs.map(log => 
+                        `<div class="log-entry">> ${log}</div>`
+                    ).join('');
+                    this.activityLog.scrollTop = this.activityLog.scrollHeight;
+                }
+            }
+
+            updateExitModeButton() {
+                this.exitModeBtn.textContent = this.exitMode ? '🏠 Entry Mode' : '🚪 Exit Mode';
+                this.exitModeBtn.className = `btn ${this.exitMode ? 'btn--success' : 'btn--warning'}`;
+            }
+
+            showVideoFeed() {
+                this.videoFeed.style.display = 'block';
+                this.videoPlaceholder.style.display = 'none';
+            }
+
+            hideVideoFeed() {
+                this.videoFeed.style.display = 'none';
+                this.videoPlaceholder.style.display = 'flex';
+            }
+
+            startAutoRefresh() {
+                setInterval(() => {
+                    this.refreshAttendance();
+                    this.refreshLogs();
+                }, this.updateInterval);
+
+                // Initial load
+                this.refreshAttendance();
+                this.refreshLogs();
+            }
+        }
+
+        // Initialize the system
+        const attendanceSystem = new AttendanceSystem();
+
+        // Global functions for button clicks
+        async function startCamera() {
+            const result = await attendanceSystem.makeRequest('/start', 'POST');
+            if (result.success) {
+                attendanceSystem.addLogEntry('Camera started successfully');
+                attendanceSystem.showVideoFeed();
+                attendanceSystem.isRunning = true;
+            } else {
+                attendanceSystem.addLogEntry('Failed to start camera');
+            }
+        }
+
+        async function stopCamera() {
+            const result = await attendanceSystem.makeRequest('/stop', 'POST');
+            if (result.success) {
+                attendanceSystem.addLogEntry('Camera stopped');
+                attendanceSystem.hideVideoFeed();
+                attendanceSystem.isRunning = false;
+            } else {
+                attendanceSystem.addLogEntry('Failed to stop camera');
+            }
+        }
+
+        async function toggleExit() {
+            const result = await attendanceSystem.makeRequest('/toggle_exit', 'POST');
+            if (result.success) {
+                attendanceSystem.exitMode = result.data.exit_mode;
+                attendanceSystem.updateExitModeButton();
+                attendanceSystem.addLogEntry(result.data.status);
+            }
+        }
+
+        async function takeSnapshot() {
+            const result = await attendanceSystem.makeRequest('/snapshot', 'POST');
+            if (result.success) {
+                attendanceSystem.addLogEntry(`Snapshot saved: ${result.data.filename}`);
+            } else {
+                attendanceSystem.addLogEntry('Failed to take snapshot');
+            }
+        }
+
+        async function completeExit() {
+            if (confirm('This will stop the system and clear all attendance data. Continue?')) {
+                const result = await attendanceSystem.makeRequest('/complete_exit', 'POST');
+                if (result.success) {
+                    attendanceSystem.addLogEntry('System reset completed');
+                    attendanceSystem.hideVideoFeed();
+                    attendanceSystem.refreshAttendance();
+                }
+            }
+        }
+
+        async function refreshData() {
+            attendanceSystem.refreshAttendance();
+            attendanceSystem.refreshLogs();
+            attendanceSystem.addLogEntry('Data refreshed manually');
+        }
+
+        async function exportData() {
+            try {
+                const result = await attendanceSystem.makeRequest('/export/attendance');
+                if (result.success) {
+                    const dataStr = JSON.stringify(result.data, null, 2);
+                    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                    const url = URL.createObjectURL(dataBlob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = `attendance_export_${new Date().toISOString().slice(0,10)}.json`;
+                    link.click();
+                    attendanceSystem.addLogEntry('Attendance data exported');
+                }
+            } catch (error) {
+                attendanceSystem.addLogEntry('Export failed');
+            }
+        }
+    </script>
+</body>
+</html>
