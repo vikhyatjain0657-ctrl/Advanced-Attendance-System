@@ -1,9 +1,9 @@
 # Smart Face Recognition Attendance System
 
-## 🎯 Overview
+## Overview
 A professional, modern web-based attendance system using face recognition technology with a beautiful responsive dashboard.
 
-## 📁 File Structure
+##  File Structure
 ```
 smart-attendance-system/
 ├── enhanced_backend.py          # Main FastAPI server
@@ -18,7 +18,7 @@ smart-attendance-system/
 └── README.md                  # This file
 ```
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Install Dependencies
 ```bash
@@ -38,25 +38,25 @@ python launch.py
 ### 4. Access Web Interface
 Open browser and go to: http://127.0.0.1:8000
 
-## 🎮 Usage
+##  Usage
 1. Click "Start Camera" to begin
 2. System automatically detects faces and marks attendance  
 3. Use "Exit Mode" to track departures
 4. View real-time statistics and logs
 5. Export attendance data as needed
 
-## 🔧 Features
-- ✅ Real-time face recognition
-- ✅ Modern responsive web interface  
-- ✅ Entry/Exit mode tracking
-- ✅ Live video feed
-- ✅ Statistics dashboard
-- ✅ Activity logging
-- ✅ Data export
-- ✅ Mobile-friendly design
-- ✅ Professional UI/UX
+##  Features
+- Real-time face recognition
+- Modern responsive web interface  
+- Entry/Exit mode tracking
+- Live video feed
+- Statistics dashboard
+- Activity logging
+- Data export
+- Mobile-friendly design
+- Professional UI/UX
 
-## 📱 Web Application
+## Web Application
 The system includes a beautiful modern dashboard with:
 - Dark theme professional design
 - Real-time updates every 2 seconds
@@ -64,14 +64,14 @@ The system includes a beautiful modern dashboard with:
 - Interactive controls and feedback
 - Statistics and monitoring
 
-## 🛠️ Technical Details
+## Technical Details
 - **Backend**: FastAPI with comprehensive error handling
 - **Face Recognition**: OpenCV + face_recognition library
 - **Frontend**: Modern HTML5/CSS3/JavaScript
 - **Data Storage**: CSV files for attendance logs
 - **Real-time**: WebSocket-like updates via polling
 
-## 📞 Support
+##  Support
 For issues:
 1. Check activity logs in web interface
 2. Review console output from Python server
@@ -79,4 +79,4 @@ For issues:
 4. Ensure face images are clear and properly named
 
 ---
-**Ready to use!** 🎉
+**Ready to use!** 
